@@ -146,7 +146,8 @@ deploy; the old hostname stops answering.
 
 ## Access from abroad
 
-This section applies to servers with the geo-filter (`apps`); see [Servers](servers.md#what-differs).
+This section applies to servers with the geo-filter (`apps`, and `shops` as it is introduced there);
+see [Servers](servers.md#what-differs).
 The platform answers only requests from addresses in Germany, Austria, Switzerland, Luxembourg
 and the Netherlands (the allowed countries; Austria, Switzerland and Luxembourg since platform
 release 1.2.1, the Netherlands since 2.0.0). Anyone else gets `403` with a short page naming the allowed countries in German and English, for
@@ -172,6 +173,27 @@ A user in an allowed country who gets the 403 page: their provider's addresses m
 another country. Ask the platform admin with the user's public address and the time.
 
 Country data: [IP Geolocation by DB-IP](https://db-ip.com), CC BY 4.0.
+
+### Explicit domains behind Cloudflare (`geo_check`)
+
+On `shops`, explicit domains are usually proxied by Cloudflare, which applies its own country
+rules; the platform's filter leaves a request to such a domain alone when it comes from
+Cloudflare, and checks it like any other hostname when it is reached directly. On `apps` the
+platform's filter checks every explicit domain. The optional `geo_check` in `platform.yaml`
+(policy 2.6.0, shops 1.2.0; workflow v1.5.0) changes this:
+
+```yaml
+geo_check: platform   # or cloudflare (the default)
+```
+
+- `platform` (only with an explicit `domain:`): the platform's filter checks your domain on every
+  server, also through Cloudflare. It then judges the visitor Cloudflare reports, so foreign
+  visitors get the 403 page and your `abroad_paths` still open their paths.
+- `cloudflare` without an explicit domain: your app's own hostname is fronted by Cloudflare (for
+  example a Cloudflare Worker that fetches it). On `shops`, requests to it through Cloudflare are
+  then left to Cloudflare; reached directly it is still checked. On `apps` it changes nothing.
+- Without the field your own hostname is always checked by the platform, and explicit domains
+  follow the server (above).
 
 ## Framing
 
