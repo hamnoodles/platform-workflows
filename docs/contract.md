@@ -29,7 +29,7 @@ Find the rule ID below. Your editor can check `platform.yaml` while you type: th
 | `services.redis` | `true`: a Redis user for keys and channels under `<name>:` |
 | `services.s3` | `true`: the bucket `<name>`; your app may create and delete buckets `<name>-*`. Or an object with `lifecycle` rules (at most 10) that expire objects ([Shared services](services.md#letting-objects-expire-lifecycle-rules)) |
 | `services.rabbitmq` | `true` or `{limits: {connections, queues, queue_bytes}}`: a vhost `<name>` with the user `app-<name>` ([RabbitMQ](services.md#rabbitmq)) |
-| `secrets` | names (`^[A-Z][A-Z0-9_]*$`, at most 50) of your own secrets ([Secrets](secrets.md)) |
+| `secrets` | names (`^[A-Z][A-Z0-9_]*$`, at most 100 from policy 2.7.0 / shops 1.3.0 and workflow v1.6.0, before that 50) of your own secrets; each value at most 64 KiB ([Secrets](secrets.md)) |
 | `deploy.rollback` | `false` keeps a failing version running for debugging (default `true`) |
 
 Removing a service revokes access and keeps the data.
