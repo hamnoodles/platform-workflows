@@ -168,6 +168,9 @@ abroad_paths: [/webhooks/stripe]
   signature.
 - The change takes effect within a minute of the deploy; removing a path closes it again.
 - Available with policy bundle 2.2.0 (platform release 1.1.0); older bundles refuse the field.
+- Images in your emails (logos and the like) linked to your app's hostname: Gmail, Outlook and
+  Apple Mail fetch them through their own proxies, which are usually listed abroad. Put the images
+  in their own folder and open it (`abroad_paths: [/mail-images]`), or embed them in the email.
 
 A user in an allowed country who gets the 403 page: their provider's addresses may be listed in
 another country. Ask the platform admin with the user's public address and the time.
@@ -191,7 +194,8 @@ geo_check: platform   # or cloudflare (the default)
   visitors get the 403 page and your `abroad_paths` still open their paths.
 - `cloudflare` without an explicit domain: your app's own hostname is fronted by Cloudflare (for
   example a Cloudflare Worker that fetches it). On `shops`, requests to it through Cloudflare are
-  then left to Cloudflare; reached directly it is still checked. On `apps` it changes nothing.
+  then left to Cloudflare; reached directly it is still checked (links that bypass Cloudflare,
+  such as images in your emails, need `abroad_paths`). On `apps` it changes nothing.
 - Without the field your own hostname is always checked by the platform, and explicit domains
   follow the server (above).
 
