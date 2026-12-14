@@ -66,10 +66,10 @@ env:
   # and its admin check compares both (another server: POLICY_BUNDLE_<SERVER>, its own package
   # platform-policy-<server>).
   POLICY_BUNDLE: >-
-    ghcr.io/svenm3/platform-policy:2.7.0@sha256:7c5e83598824cb1a5de48a08a976991e687114eda2d4ab883b032a872404fcd9
+    ghcr.io/svenm3/platform-policy:2.8.0@sha256:d99eb83e54d661e7e859960243628d4a419cc4ac4c5aa98c67244721a501ce46
   # The shops server's policy bundle (package platform-policy-shops).
   POLICY_BUNDLE_SHOPS: >-
-    ghcr.io/svenm3/platform-policy-shops:1.3.0@sha256:301dd4c0ae1a6a1eea17f151afeac1dcb75c41a20d58a2a6ffcc5d095fb422a7
+    ghcr.io/svenm3/platform-policy-shops:1.4.0@sha256:66743511448dfe053b7c881d4ec0471581ec3f91e0fc5d19ebc80bc3d46d8739
   # The known servers: {server: {deploy_url, bundle (the env variable of its pin)} | null}.
   # null: known, not available yet (its domain and bundle come with its release).
   PLATFORM_SERVERS: >-

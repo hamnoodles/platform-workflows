@@ -177,6 +177,29 @@ another country. Ask the platform admin with the user's public address and the t
 
 Country data: [IP Geolocation by DB-IP](https://db-ip.com), CC BY 4.0.
 
+### Extra countries or ranges for your app (`geo_exceptions`)
+
+When a partner outside the allowed countries must reach more than a webhook path (or you don't know
+its paths), request an exception for your app:
+
+```yaml
+geo_exceptions:
+  countries: [BE]
+  ranges: [34.0.0.0/20]   # syntax only: ask the partner for its real ranges
+  reason: "Shopify webhooks from Google Cloud in Belgium"
+```
+
+- It is a **request** to the platform admin: nothing opens until the admin grants it (the admin
+  may grant less, set an end date, or grant without a request). The deploy output says where it
+  stands, e.g. `geo exceptions: requested BE, 1 range; granted none; waiting for the platform
+  admin: BE, 34.0.0.0/20`.
+- A grant opens your app's host only (and, with platform login, the login page for your users);
+  never other apps or the platform's admin UIs.
+- Removing a value from the request withdraws it from the grant at your next deploy.
+- Available with policy bundle 2.8.0 (shops 1.4.0), workflow v1.7.0; older bundles refuse the field.
+- `abroad_paths` stays the simpler choice for webhooks that check their own signature: open to
+  every country, no grant needed.
+
 ### Explicit domains behind Cloudflare (`geo_check`)
 
 On `shops`, explicit domains are usually proxied by Cloudflare, which applies its own country
