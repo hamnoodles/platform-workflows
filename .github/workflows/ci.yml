@@ -22,15 +22,16 @@ jobs:
       - name: Workflow lint
         run: >-
           docker run --rm -v "$PWD:/repo" -w /repo
-          rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+          ghcr.io/svenm3/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
           -color
 
-      # Every image the workflow runs and the policy bundle are pinned by digest.
+      # Every image the workflow runs and the policy bundle are pinned by digest; conftest is the
+      # copy on ghcr.io (RELEASING.md "Images").
       - name: Pins
         run: |
           set -eu
           bundle='^ghcr\.io/[a-z0-9_.-]+/platform-policy:[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?@sha256:[0-9a-f]{64}$'
-          conftest='^openpolicyagent/conftest:v[0-9.]+@sha256:[0-9a-f]{64}$'
+          conftest='^ghcr\.io/svenm3/conftest:v[0-9.]+@sha256:[0-9a-f]{64}$'
           python3 - "$bundle" "$conftest" <<'PY'
           import re, sys, yaml
           env = yaml.safe_load(open(".github/workflows/app.yml"))["env"]
