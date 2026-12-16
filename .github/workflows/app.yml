@@ -75,8 +75,11 @@ env:
   PLATFORM_SERVERS: >-
     {"apps": {"deploy_url": "https://deploy.platform.shirtracer.gmbh", "bundle": "POLICY_BUNDLE"},
     "shops": {"deploy_url": "https://deploy.shops.shirtracer.gmbh", "bundle": "POLICY_BUNDLE_SHOPS"}}
+  # conftest from ghcr.io, a byte-identical copy of openpolicyagent/conftest (same digest): Docker
+  # Hub refuses some anonymous pulls from GitHub's shared runners ("incorrect username or
+  # password"). A new version is copied there first (RELEASING.md "Images").
   CONFTEST_IMAGE: >-
-    openpolicyagent/conftest:v0.70.1@sha256:82f23e0e1f3faf2f3798f4b1974676c1aed96b05c6656ec6820435c31867c532
+    ghcr.io/svenm3/conftest:v0.70.1@sha256:82f23e0e1f3faf2f3798f4b1974676c1aed96b05c6656ec6820435c31867c532
 
 jobs:
   # One job validates and builds (D40): every job is billed rounded up to a full minute, and the

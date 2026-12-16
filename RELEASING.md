@@ -44,6 +44,27 @@ both together, in the order of the platform's upgrade runbook: platform first, t
 patch release right after; requests in between are refused with "validated with policy X; the
 platform runs Y".
 
+## Images
+
+The workflows pull no image from Docker Hub: it refuses some anonymous pulls from GitHub's shared
+runners (seen 2026-12-16 as "unauthorized: incorrect username or password"). conftest
+(`CONFTEST_IMAGE`, `app.yml`) and actionlint (`ci.yml`) are byte-identical copies on ghcr.io,
+public packages of the platform admin's account, pinned by the upstream digest:
+
+| Copy | Upstream |
+|---|---|
+| `ghcr.io/svenm3/conftest` | `openpolicyagent/conftest` |
+| `ghcr.io/svenm3/actionlint` | `rhysd/actionlint` |
+
+A new version: copy it with the same digest (needs a token with `write:packages`), check the
+digest, then change the pin as a patch release:
+```
+docker buildx imagetools create -t ghcr.io/svenm3/conftest:vX.Y.Z openpolicyagent/conftest:vX.Y.Z@sha256:<digest>
+docker buildx imagetools inspect ghcr.io/svenm3/conftest:vX.Y.Z   # Digest: sha256:<digest>
+```
+A new package starts private: GitHub → the package → Package settings → Change visibility →
+Public, or the workflows can't pull it.
+
 ## A bad release
 
 Move `v1` back to the previous release (`git tag -f v1 v1.x.(y-1) && git push -f origin v1`),
