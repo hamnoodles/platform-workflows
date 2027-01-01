@@ -198,14 +198,82 @@ jobs:
           docker run --rm -v "$RUNNER_TEMP:/out" -w /out \
             "$CONFTEST_IMAGE" pull "oci://$BUNDLE" -p bundle
 
+      # The dashboard icon's facts for the policy (admin repository: specs/038-dashboard-tiles
+      # contracts/policy-input.md): read from the file's bytes, never its name; the bundle refuses a
+      # manifest with `dashboard.icon` and no facts. The platform reads the file again on deploy.
+      - name: Dashboard icon facts
+        run: |
+          mkdir -p "$RUNNER_TEMP/facts"
+          docker run --rm --network none -v "$PWD:/app:ro" -w /app "$CONFTEST_IMAGE" parse platform.yaml \
+            >"$RUNNER_TEMP/manifest.json" 2>/dev/null || true
+          python3 - "$RUNNER_TEMP/manifest.json" "$RUNNER_TEMP/facts/dashboard-icon.json" <<'PY'
+          import json, os, sys
+
+          def png_size(d):
+              if d[:8] != b"\x89PNG\r\n\x1a\n" or len(d) < 24 or d[12:16] != b"IHDR":
+                  return None
+              return int.from_bytes(d[16:20], "big"), int.from_bytes(d[20:24], "big")
+
+          def webp_size(d):
+              if len(d) < 30 or d[:4] != b"RIFF" or d[8:12] != b"WEBP":
+                  return None
+              chunk = d[12:16]
+              if chunk == b"VP8 " and d[23:26] == b"\x9d\x01\x2a":
+                  return int.from_bytes(d[26:28], "little") & 0x3FFF, int.from_bytes(d[28:30], "little") & 0x3FFF
+              if chunk == b"VP8L" and d[20] == 0x2F:
+                  bits = int.from_bytes(d[21:25], "little")
+                  return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+              if chunk == b"VP8X":
+                  return int.from_bytes(d[24:27], "little") + 1, int.from_bytes(d[27:30], "little") + 1
+              return None
+
+          def facts(path, data):
+              out = {"kind": "dashboard-icon", "path": path, "exists": data is not None,
+                     "bytes": None, "format": None, "width": None, "height": None}
+              if data is None:
+                  return out
+              out.update(bytes=len(data), format="other")
+              for fmt, reader in (("png", png_size), ("webp", webp_size)):
+                  size = reader(data)
+                  if size:
+                      out.update(format=fmt, width=size[0], height=size[1])
+                      break
+              return out
+
+          try:
+              docs = json.load(open(sys.argv[1]))
+          except (OSError, ValueError):
+              sys.exit(0)  # not parseable: the policy step reports it
+          docs = [d for d in docs if d is not None] if isinstance(docs, list) else [docs]
+          block = docs[0].get("dashboard") if len(docs) == 1 and isinstance(docs[0], dict) else None
+          if not isinstance(block, dict) or "icon" not in block:
+              sys.exit(0)
+          path = block["icon"]
+          data = None
+          ok = (isinstance(path, str) and path != "" and not path.startswith("/") and "\\" not in path
+                and ".." not in path.split("/"))
+          if ok:
+              root = os.path.realpath(".")
+              full = os.path.realpath(os.path.join(root, path))
+              if full.startswith(root + os.sep) and os.path.isfile(full):
+                  with open(full, "rb") as fh:
+                      data = fh.read()
+          with open(sys.argv[2], "w") as out:
+              json.dump(facts(path if isinstance(path, str) else None, data), out)
+          print("dashboard icon: %s" % (path if data is not None else "not found"))
+          PY
+
       - name: Validate platform.yaml and deploy/compose.yaml
         env:
           POLICY_VERSION: ${{ steps.bundle.outputs.version }}
         run: |
+          facts=()
+          if [ -f "$RUNNER_TEMP/facts/dashboard-icon.json" ]; then facts=(/facts/dashboard-icon.json); fi
           set +e
-          out="$(docker run --rm --network none -v "$PWD:/app:ro" -v "$RUNNER_TEMP/bundle:/bundle:ro" -w /app \
+          out="$(docker run --rm --network none -v "$PWD:/app:ro" -v "$RUNNER_TEMP/bundle:/bundle:ro" \
+            -v "$RUNNER_TEMP/facts:/facts:ro" -w /app \
             "$CONFTEST_IMAGE" test --combine --no-color -p /bundle/policy -d /bundle/policy/data \
-            platform.yaml deploy/compose.yaml 2>&1)"
+            platform.yaml deploy/compose.yaml "${facts[@]}" 2>&1)"
           rc=$?
           set -e
           printf '%s\n' "$out"

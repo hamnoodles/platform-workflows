@@ -13,9 +13,10 @@ JOBS = WORKFLOW["jobs"]
 BUILD = JOBS["build"]
 STEPS = BUILD["steps"]
 
-# The validation steps of v1.2.0's job validate, unchanged and in order.
+# The validation steps of v1.2.0's job validate, in order, with the icon facts of v1.8.0.
 VALIDATION = [
     "Server", None, "Default branch", "Policy bundle pin", "Pull the policy bundle",
+    "Dashboard icon facts",  # v1.8.0 (admin repository: specs/038-dashboard-tiles)
     "Validate platform.yaml and deploy/compose.yaml", "App name and secret names",
 ]
 
