@@ -1,0 +1,68 @@
+{
+  "big-600.png": {
+    "bytes": 2155,
+    "format": "png",
+    "height": 600,
+    "width": 600
+  },
+  "heavy.png": {
+    "bytes": 197172,
+    "format": "png",
+    "height": 256,
+    "width": 256
+  },
+  "ok-128-extended.webp": {
+    "bytes": 184,
+    "format": "webp",
+    "height": 128,
+    "width": 128
+  },
+  "ok-256.png": {
+    "bytes": 613,
+    "format": "png",
+    "height": 256,
+    "width": 256
+  },
+  "ok-512-lossless.webp": {
+    "bytes": 60,
+    "format": "webp",
+    "height": 512,
+    "width": 512
+  },
+  "ok-64.webp": {
+    "bytes": 92,
+    "format": "webp",
+    "height": 64,
+    "width": 64
+  },
+  "small-32.png": {
+    "bytes": 119,
+    "format": "png",
+    "height": 32,
+    "width": 32
+  },
+  "svg-renamed.png": {
+    "bytes": 112,
+    "format": "other",
+    "height": null,
+    "width": null
+  },
+  "tile.svg": {
+    "bytes": 112,
+    "format": "other",
+    "height": null,
+    "width": null
+  },
+  "truncated.png": {
+    "bytes": 20,
+    "format": "other",
+    "height": null,
+    "width": null
+  },
+  "wide-256x128.png": {
+    "bytes": 473,
+    "format": "png",
+    "height": 128,
+    "width": 256
+  }
+}

@@ -242,6 +242,35 @@ frame_ancestors:
 - The change applies within a minute after the deploy reports success.
 - To undo it, remove the field and deploy again.
 
+## Your app's tile on the dashboard
+
+Apps with the platform login (`auth: forward` or `oidc`) have a tile on the platform's dashboard,
+the page people see after signing in. By default it shows your app's name and opens your app.
+Describe it in `platform.yaml` (from policy 2.9.0 / shops 1.5.0, workflow v1.8.0):
+
+```yaml
+dashboard:
+  title: Orders                              # your app's name in the platform login, at most 40
+  description: Open and ship customer orders # at most 200 characters, shown as plain text
+  group: Shop Tools                          # the heading the tile is listed under, at most 40
+  icon: deploy/tile.png                      # PNG or WebP in your repository: square, 64-512 px, at most 100 KB
+  new_tab: true                              # open your app in a new tab
+  hidden: false                              # true: no tile for anyone; your app still works
+```
+
+- Every field is optional. A field you set is written at every deploy; a field you leave out is
+  never written, so what the platform admin set in the platform login stays. Removing a field
+  leaves its last value on the tile. Without a `dashboard` block nothing of the tile changes.
+- `hidden` is written whenever the block exists: leaving it out shows the tile. Your app's login
+  and access are the same either way.
+- `group`: tiles with the same group share a heading. A group that differs from an existing one
+  only in letter case or spacing (`shop  tools`) is written in the existing spelling (`Shop
+  Tools`); the deploy's events say so.
+- `icon`: the file at the deployed commit, checked by its content (no SVG, not even renamed). The
+  platform stores it under a name of its content, so a changed icon shows at once, and removes
+  your older icons after the deploy and all of them when your app goes.
+- The tile always opens your app's own host; there is no launch URL.
+
 ## Offboarding
 
 Removing the app is never triggered by a push. In GitHub: **Actions → deploy → Run workflow**,

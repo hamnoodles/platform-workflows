@@ -13,9 +13,10 @@ JOBS = WORKFLOW["jobs"]
 BUILD = JOBS["build"]
 STEPS = BUILD["steps"]
 
-# The validation steps of v1.2.0's job validate, unchanged and in order.
+# The validation steps of v1.2.0's job validate, in order, with the icon facts of v1.8.0.
 VALIDATION = [
     "Server", None, "Default branch", "Policy bundle pin", "Pull the policy bundle",
+    "Dashboard icon facts",  # v1.8.0 (admin repository: specs/038-dashboard-tiles)
     "Validate platform.yaml and deploy/compose.yaml", "App name and secret names",
 ]
 
@@ -256,7 +257,7 @@ def test_the_server_is_chosen_once_by_the_server_step():
 
 def test_the_apps_pin_keeps_its_name_and_version():
     # The admin check of every server reads POLICY_BUNDLE (apps) or POLICY_BUNDLE_<SERVER>.
-    assert "platform-policy:2.8.0@sha256:" in WORKFLOW["env"]["POLICY_BUNDLE"]
+    assert "platform-policy:2.9.0@sha256:" in WORKFLOW["env"]["POLICY_BUNDLE"]
 
 
 def test_the_caller_interface_is_unchanged():
